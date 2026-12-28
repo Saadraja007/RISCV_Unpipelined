@@ -1,0 +1,140 @@
+// B-type test: beq bne blt bge bltu bgeu
+// Program Memory (PM) @ 0x40000000.  Format: <hex word> // <byte addr>: <assembly>
+// ---- B-TYPE BRANCHES (opcode 1100011)  --  every result must be 1  --  setup ----
+00C00093 // 000: addi x1,x0,12
+00A00113 // 004: addi x2,x0,10
+FF800193 // 008: addi x3,x0,-8
+00300213 // 00C: addi x4,x0,3
+// ---- BEQ ----
+00100513 // 010: addi x10,x0,1
+00108463 // 014: beq x1,x1,bskip2                            ; must be TAKEN
+00000513 // 018: addi x10,x0,0                               ; must be SKIPPED
+10A02023 // 01C: bskip2: sw x10,256(x0)                      ; -> result @0x100
+00000513 // 020: addi x10,x0,0
+00208463 // 024: beq x1,x2,bskip3                            ; must NOT be taken
+00100513 // 028: addi x10,x0,1                               ; must EXECUTE
+10A02223 // 02C: bskip3: sw x10,260(x0)                      ; -> result @0x104
+00100513 // 030: addi x10,x0,1
+00000463 // 034: beq x0,x0,bskip4                            ; must be TAKEN
+00000513 // 038: addi x10,x0,0                               ; must be SKIPPED
+10A02423 // 03C: bskip4: sw x10,264(x0)                      ; -> result @0x108
+// ---- BNE ----
+00100513 // 040: addi x10,x0,1
+00209463 // 044: bne x1,x2,bskip5                            ; must be TAKEN
+00000513 // 048: addi x10,x0,0                               ; must be SKIPPED
+10A02623 // 04C: bskip5: sw x10,268(x0)                      ; -> result @0x10C
+00000513 // 050: addi x10,x0,0
+00109463 // 054: bne x1,x1,bskip6                            ; must NOT be taken
+00100513 // 058: addi x10,x0,1                               ; must EXECUTE
+10A02823 // 05C: bskip6: sw x10,272(x0)                      ; -> result @0x110
+// ---- BLT (signed) ----
+00100513 // 060: addi x10,x0,1
+0041C463 // 064: blt x3,x4,bskip7                            ; must be TAKEN
+00000513 // 068: addi x10,x0,0                               ; must be SKIPPED
+10A02A23 // 06C: bskip7: sw x10,276(x0)                      ; -> result @0x114
+00000513 // 070: addi x10,x0,0
+00324463 // 074: blt x4,x3,bskip8                            ; must NOT be taken
+00100513 // 078: addi x10,x0,1                               ; must EXECUTE
+10A02C23 // 07C: bskip8: sw x10,280(x0)                      ; -> result @0x118
+00000513 // 080: addi x10,x0,0
+0010C463 // 084: blt x1,x1,bskip9                            ; must NOT be taken
+00100513 // 088: addi x10,x0,1                               ; must EXECUTE
+10A02E23 // 08C: bskip9: sw x10,284(x0)                      ; -> result @0x11C
+// ---- BGE (signed) ----
+00100513 // 090: addi x10,x0,1
+00325463 // 094: bge x4,x3,bskip10                           ; must be TAKEN
+00000513 // 098: addi x10,x0,0                               ; must be SKIPPED
+12A02023 // 09C: bskip10: sw x10,288(x0)                     ; -> result @0x120
+00100513 // 0A0: addi x10,x0,1
+0010D463 // 0A4: bge x1,x1,bskip11                           ; must be TAKEN
+00000513 // 0A8: addi x10,x0,0                               ; must be SKIPPED
+12A02223 // 0AC: bskip11: sw x10,292(x0)                     ; -> result @0x124
+00000513 // 0B0: addi x10,x0,0
+0041D463 // 0B4: bge x3,x4,bskip12                           ; must NOT be taken
+00100513 // 0B8: addi x10,x0,1                               ; must EXECUTE
+12A02423 // 0BC: bskip12: sw x10,296(x0)                     ; -> result @0x128
+// ---- BLTU (unsigned) ----
+00100513 // 0C0: addi x10,x0,1
+00326463 // 0C4: bltu x4,x3,bskip13                          ; must be TAKEN
+00000513 // 0C8: addi x10,x0,0                               ; must be SKIPPED
+12A02623 // 0CC: bskip13: sw x10,300(x0)                     ; -> result @0x12C
+00000513 // 0D0: addi x10,x0,0
+0041E463 // 0D4: bltu x3,x4,bskip14                          ; must NOT be taken
+00100513 // 0D8: addi x10,x0,1                               ; must EXECUTE
+12A02823 // 0DC: bskip14: sw x10,304(x0)                     ; -> result @0x130
+00000513 // 0E0: addi x10,x0,0
+0010E463 // 0E4: bltu x1,x1,bskip15                          ; must NOT be taken
+00100513 // 0E8: addi x10,x0,1                               ; must EXECUTE
+12A02A23 // 0EC: bskip15: sw x10,308(x0)                     ; -> result @0x134
+// ---- BGEU (unsigned) ----
+00100513 // 0F0: addi x10,x0,1
+0041F463 // 0F4: bgeu x3,x4,bskip16                          ; must be TAKEN
+00000513 // 0F8: addi x10,x0,0                               ; must be SKIPPED
+12A02C23 // 0FC: bskip16: sw x10,312(x0)                     ; -> result @0x138
+00100513 // 100: addi x10,x0,1
+0010F463 // 104: bgeu x1,x1,bskip17                          ; must be TAKEN
+00000513 // 108: addi x10,x0,0                               ; must be SKIPPED
+12A02E23 // 10C: bskip17: sw x10,316(x0)                     ; -> result @0x13C
+00000513 // 110: addi x10,x0,0
+00327463 // 114: bgeu x4,x3,bskip18                          ; must NOT be taken
+00100513 // 118: addi x10,x0,1                               ; must EXECUTE
+14A02023 // 11C: bskip18: sw x10,320(x0)                     ; -> result @0x140
+// ---- Backward branch loop: count to 5 with BNE ----
+00000693 // 120: addi x13,x0,0
+00500713 // 124: addi x14,x0,5
+00168693 // 128: b_loop1: addi x13,x13,1
+FEE69EE3 // 12C: bne x13,x14,b_loop1                         ; backward branch
+14D02223 // 130: sw x13,324(x0)                              ; -> result @0x144
+// ---- Backward branch loop: sum 3 times with BLT ----
+00000793 // 134: addi x15,x0,0
+00000813 // 138: addi x16,x0,0
+00380813 // 13C: b_loop2: addi x16,x16,3
+00178793 // 140: addi x15,x15,1
+FE47CCE3 // 144: blt x15,x4,b_loop2                          ; backward branch
+15002423 // 148: sw x16,328(x0)                              ; -> result @0x148
+// ---- Long forward branch (skips 40 instructions) ----
+00100513 // 14C: addi x10,x0,1
+0A000263 // 150: beq x0,x0,b_far                             ; must be TAKEN
+00000513 // 154: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 158: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 15C: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 160: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 164: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 168: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 16C: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 170: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 174: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 178: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 17C: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 180: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 184: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 188: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 18C: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 190: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 194: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 198: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 19C: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1A0: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1A4: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1A8: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1AC: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1B0: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1B4: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1B8: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1BC: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1C0: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1C4: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1C8: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1CC: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1D0: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1D4: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1D8: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1DC: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1E0: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1E4: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1E8: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1EC: addi x10,x0,0                               ; must be SKIPPED
+00000513 // 1F0: addi x10,x0,0                               ; must be SKIPPED
+14A02623 // 1F4: b_far: sw x10,332(x0)                       ; -> result @0x14C
+// ---- END OF PROGRAM ----
+0000006F // 1F8: halt: jal x0,halt                           ; endless loop = program finished

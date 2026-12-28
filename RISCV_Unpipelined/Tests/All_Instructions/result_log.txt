@@ -1,0 +1,165 @@
+RISC-V test All_Instructions   Tue Dec 08 17:53:16 +0500 2026
+DMaddr  expected   got              check
+0x100   00000016   00000016   PASS  ADD 12+10   [add x10,x1,x2]
+0x104   FFFFFFFB   FFFFFFFB   PASS  ADD -8+3   [add x10,x3,x4]
+0x108   00000000   00000000   PASS  ADD overflow wraps to 0   [add x10,x5,x5]
+0x10C   0000000B   0000000B   PASS  ADD -1+12   [add x10,x6,x1]
+0x110   00000002   00000002   PASS  SUB 12-10   [sub x10,x1,x2]
+0x114   FFFFFFFE   FFFFFFFE   PASS  SUB 10-12   [sub x10,x2,x1]
+0x118   80000000   80000000   PASS  SUB 0-0x80000000   [sub x10,x0,x5]
+0x11C   0000000B   0000000B   PASS  SUB 3-(-8)   [sub x10,x4,x3]
+0x120   00000060   00000060   PASS  SLL 12<<3   [sll x10,x1,x4]
+0x124   80000000   80000000   PASS  SLL 3<<31   [sll x10,x4,x8]
+0x128   00000060   00000060   PASS  SLL uses rs2[4:0] (35 -> 3)   [sll x10,x1,x7]
+0x12C   00000001   00000001   PASS  SLT -8<3 (true)   [slt x10,x3,x4]
+0x130   00000000   00000000   PASS  SLT 3<-8 (false)   [slt x10,x4,x3]
+0x134   00000001   00000001   PASS  SLT 0x80000000<0 signed (true)   [slt x10,x5,x0]
+0x138   00000000   00000000   PASS  SLT equal (false)   [slt x10,x1,x1]
+0x13C   00000000   00000000   PASS  SLTU 0xFFFFFFF8<3 (false)   [sltu x10,x3,x4]
+0x140   00000001   00000001   PASS  SLTU 3<0xFFFFFFF8 (true)   [sltu x10,x4,x3]
+0x144   00000001   00000001   PASS  SLTU 0<12 (true)   [sltu x10,x0,x1]
+0x148   00000000   00000000   PASS  SLTU equal (false)   [sltu x10,x6,x6]
+0x14C   00000006   00000006   PASS  XOR 12^10   [xor x10,x1,x2]
+0x150   00000007   00000007   PASS  XOR -8^-1   [xor x10,x3,x6]
+0x154   00000000   00000000   PASS  XOR self = 0   [xor x10,x1,x1]
+0x158   1FFFFFFF   1FFFFFFF   PASS  SRL 0xFFFFFFF8>>3 (logical)   [srl x10,x3,x4]
+0x15C   00000001   00000001   PASS  SRL 0x80000000>>31   [srl x10,x5,x8]
+0x160   00000001   00000001   PASS  SRL uses rs2[4:0] (35 -> 3)   [srl x10,x1,x7]
+0x164   FFFFFFFF   FFFFFFFF   PASS  SRA -8>>3 (arith)   [sra x10,x3,x4]
+0x168   FFFFFFFF   FFFFFFFF   PASS  SRA 0x80000000>>31 (arith)   [sra x10,x5,x8]
+0x16C   00000001   00000001   PASS  SRA 12>>3 (positive)   [sra x10,x1,x4]
+0x170   0000000E   0000000E   PASS  OR 12|10   [or x10,x1,x2]
+0x174   80000003   80000003   PASS  OR 0x80000000|3   [or x10,x5,x4]
+0x178   00000008   00000008   PASS  AND 12&10   [and x10,x1,x2]
+0x17C   FFFFFFF8   FFFFFFF8   PASS  AND -8&-1   [and x10,x3,x6]
+0x180   00000000   00000000   PASS  AND 0x80000000&3   [and x10,x5,x4]
+0x184   00000000   00000000   PASS  x0 still 0 after add x0,..   [add x10,x0,x0]
+0x188   00000018   00000018   PASS  ADD x11,x11,x11 (12+12)
+0x18C   0000001F   0000001F   PASS  back-to-back chain ((12+10)-3)^12   [xor x10,x12,x1]
+0x190   00000070   00000070   PASS  ADDI 12+100   [addi x10,x1,100]
+0x194   FFFFFFF8   FFFFFFF8   PASS  ADDI 12-20   [addi x10,x1,-20]
+0x198   000007FF   000007FF   PASS  ADDI max imm +2047   [addi x10,x0,2047]
+0x19C   FFFFF800   FFFFF800   PASS  ADDI min imm -2048   [addi x10,x0,-2048]
+0x1A0   7FFFFFFF   7FFFFFFF   PASS  ADDI 0x80000000-1   [addi x10,x5,-1]
+0x1A4   00000001   00000001   PASS  SLTI -8<-1 (true)   [slti x10,x3,-1]
+0x1A8   00000000   00000000   PASS  SLTI 12<5 (false)   [slti x10,x1,5]
+0x1AC   00000000   00000000   PASS  SLTI -8<-8 (false)   [slti x10,x3,-8]
+0x1B0   00000001   00000001   PASS  SLTI 0x80000000<0 (true)   [slti x10,x5,0]
+0x1B4   00000001   00000001   PASS  SLTIU 3<5 (true)   [sltiu x10,x4,5]
+0x1B8   00000000   00000000   PASS  SLTIU 0xFFFFFFF8<5 (false)   [sltiu x10,x3,5]
+0x1BC   00000001   00000001   PASS  SLTIU 3<0xFFFFFFFF (true)   [sltiu x10,x4,-1]
+0x1C0   00000001   00000001   PASS  SLTIU 0<1 (seqz, true)   [sltiu x10,x0,1]
+0x1C4   00000073   00000073   PASS  XORI 12^127   [xori x10,x1,127]
+0x1C8   FFFFFFF3   FFFFFFF3   PASS  XORI 12^-1 (NOT)   [xori x10,x1,-1]
+0x1CC   0000003C   0000003C   PASS  ORI 12|48   [ori x10,x1,48]
+0x1D0   FFFFFFFF   FFFFFFFF   PASS  ORI 0|-1   [ori x10,x0,-1]
+0x1D4   00000004   00000004   PASS  ANDI 12&6   [andi x10,x1,6]
+0x1D8   FFFFFFF8   FFFFFFF8   PASS  ANDI -8&-1   [andi x10,x3,-1]
+0x1DC   000007F8   000007F8   PASS  ANDI -8&0x7FF   [andi x10,x3,0x7FF]
+0x1E0   000000C0   000000C0   PASS  SLLI 12<<4   [slli x10,x1,4]
+0x1E4   80000000   80000000   PASS  SLLI 3<<31   [slli x10,x4,31]
+0x1E8   0000000C   0000000C   PASS  SLLI by 0   [slli x10,x1,0]
+0x1EC   0FFFFFFF   0FFFFFFF   PASS  SRLI 0xFFFFFFF8>>4 (logical)   [srli x10,x3,4]
+0x1F0   00000001   00000001   PASS  SRLI 0x80000000>>31   [srli x10,x5,31]
+0x1F4   FFFFFFFE   FFFFFFFE   PASS  SRAI -8>>2 (arith)   [srai x10,x3,2]
+0x1F8   FFFFFFFF   FFFFFFFF   PASS  SRAI 0x80000000>>31 (arith)   [srai x10,x5,31]
+0x1FC   00000003   00000003   PASS  SRAI 12>>2 (positive)   [srai x10,x1,2]
+0x200   00000000   00000000   PASS  x0 still 0 after addi x0,x0,5   [ori x10,x0,0]
+0x204   80818283   80818283   PASS  LW DM[0x000]   [lw x10,0(x0)]
+0x208   12345678   12345678   PASS  LW DM[0x004]   [lw x10,4(x0)]
+0x20C   FFFFFFFF   FFFFFFFF   PASS  LW DM[0x008]   [lw x10,8(x0)]
+0x210   7FFF8001   7FFF8001   PASS  LW DM[0x00C]   [lw x10,12(x0)]
+0x214   7FFF8001   7FFF8001   PASS  LW base+offset (8+4)   [lw x10,4(x11)]
+0x218   12345678   12345678   PASS  LW negative offset (8-4)   [lw x10,-4(x11)]
+0x21C   FFFFFF83   FFFFFF83   PASS  LB byte 0   [lb x10,0(x0)]
+0x220   FFFFFF82   FFFFFF82   PASS  LB byte 1   [lb x10,1(x0)]
+0x224   FFFFFF81   FFFFFF81   PASS  LB byte 2   [lb x10,2(x0)]
+0x228   FFFFFF80   FFFFFF80   PASS  LB byte 3   [lb x10,3(x0)]
+0x22C   00000078   00000078   PASS  LB positive byte   [lb x10,4(x0)]
+0x230   FFFFFF80   FFFFFF80   PASS  LB byte 13   [lb x10,13(x0)]
+0x234   0000007F   0000007F   PASS  LB byte 15 (0x7F)   [lb x10,15(x0)]
+0x238   00000083   00000083   PASS  LBU byte 0   [lbu x10,0(x0)]
+0x23C   00000080   00000080   PASS  LBU byte 3   [lbu x10,3(x0)]
+0x240   00000080   00000080   PASS  LBU byte 13   [lbu x10,13(x0)]
+0x244   00000012   00000012   PASS  LBU negative offset (byte 7)   [lbu x10,-1(x11)]
+0x248   FFFF8283   FFFF8283   PASS  LH half @0   [lh x10,0(x0)]
+0x24C   FFFF8081   FFFF8081   PASS  LH half @2   [lh x10,2(x0)]
+0x250   00005678   00005678   PASS  LH half @4 (positive)   [lh x10,4(x0)]
+0x254   00001234   00001234   PASS  LH half @6   [lh x10,6(x0)]
+0x258   FFFF8001   FFFF8001   PASS  LH half @12   [lh x10,12(x0)]
+0x25C   00007FFF   00007FFF   PASS  LH half @14 (0x7FFF)   [lh x10,14(x0)]
+0x260   00008283   00008283   PASS  LHU half @0   [lhu x10,0(x0)]
+0x264   00008081   00008081   PASS  LHU half @2   [lhu x10,2(x0)]
+0x268   00008001   00008001   PASS  LHU half @12   [lhu x10,12(x0)]
+0x26C   00001234   00001234   PASS  LHU negative offset (half @6)   [lhu x10,-2(x11)]
+0x270   12345679   12345679   PASS  load-use: LW then ADDI +1   [addi x10,x12,1]
+0x274   92B5D8FB   92B5D8FB   PASS  two LW back-to-back then ADD   [add x10,x12,x13]
+0x278   12345678   12345678   PASS  pointer chase: LW address from previous LW   [lw x10,0(x12)]
+0x27C   00000001   00000001   PASS  load-use by branch: LB negative then BGE not taken -> 1
+0x280   00000000   00000000   PASS  x0 still 0 after lw x0   [add x10,x0,x0]
+0x284   11223344   11223344   PASS  SW 0x11223344
+0x288   FFFFFFFF   FFFFFFFF   PASS  SW 0xFFFFFFFF
+0x28C   00000000   00000000   PASS  SW x0 (zero)
+0x290   DEAD3344   DEAD3344   PASS  SH low half  (bytes 0-1) over DEADBEEF
+0x294   3344BEEF   3344BEEF   PASS  SH high half (bytes 2-3) over DEADBEEF
+0x298   3344FFF8   3344FFF8   PASS  2x SH fill one word (FFF8 low, 3344 high)
+0x29C   DEADBE44   DEADBE44   PASS  SB byte 0 over DEADBEEF
+0x2A0   DEAD44EF   DEAD44EF   PASS  SB byte 1 over DEADBEEF
+0x2A4   DE44BEEF   DE44BEEF   PASS  SB byte 2 over DEADBEEF
+0x2A8   44ADBEEF   44ADBEEF   PASS  SB byte 3 over DEADBEEF
+0x2AC   44434241   44434241   PASS  4x SB build 0x44434241
+0x2B0   11223344   11223344   PASS  SW base reg, negative offset
+0x2B4   DEADFFFF   DEADFFFF   PASS  SH base reg, offset 0
+0x2B8   44ADBEEF   44ADBEEF   PASS  SB base reg, offset +3
+0x2BC   11223344   11223344   PASS  SW (read back below)
+0x2C0   11223345   11223345   PASS  LW after SW, +1
+0x2C4   DEAD44EF   DEAD44EF   PASS  SB 0x44 at byte 1 (read back below)
+0x2C8   00000044   00000044   PASS  LBU after SB
+0x2CC   DEADFFF8   DEADFFF8   PASS  SH 0xFFF8 (read back below)
+0x2D0   FFFFFFF8   FFFFFFF8   PASS  LH after SH (sign extended)
+0x2D4   00000001   00000001   PASS  BEQ equal, taken -> 1 means PASS   [beq x1,x1]
+0x2D8   00000001   00000001   PASS  BEQ not equal, not taken -> 1 means PASS   [beq x1,x2]
+0x2DC   00000001   00000001   PASS  BEQ x0==x0, taken -> 1 means PASS   [beq x0,x0]
+0x2E0   00000001   00000001   PASS  BNE not equal, taken -> 1 means PASS   [bne x1,x2]
+0x2E4   00000001   00000001   PASS  BNE equal, not taken -> 1 means PASS   [bne x1,x1]
+0x2E8   00000001   00000001   PASS  BLT -8<3, taken -> 1 means PASS   [blt x3,x4]
+0x2EC   00000001   00000001   PASS  BLT 3<-8, not taken -> 1 means PASS   [blt x4,x3]
+0x2F0   00000001   00000001   PASS  BLT equal, not taken -> 1 means PASS   [blt x1,x1]
+0x2F4   00000001   00000001   PASS  BGE 3>=-8, taken -> 1 means PASS   [bge x4,x3]
+0x2F8   00000001   00000001   PASS  BGE equal, taken -> 1 means PASS   [bge x1,x1]
+0x2FC   00000001   00000001   PASS  BGE -8>=3, not taken -> 1 means PASS   [bge x3,x4]
+0x300   00000001   00000001   PASS  BLTU 3<0xFFFFFFF8, taken -> 1 means PASS   [bltu x4,x3]
+0x304   00000001   00000001   PASS  BLTU 0xFFFFFFF8<3, not taken -> 1 means PASS   [bltu x3,x4]
+0x308   00000001   00000001   PASS  BLTU equal, not taken -> 1 means PASS   [bltu x1,x1]
+0x30C   00000001   00000001   PASS  BGEU 0xFFFFFFF8>=3, taken -> 1 means PASS   [bgeu x3,x4]
+0x310   00000001   00000001   PASS  BGEU equal, taken -> 1 means PASS   [bgeu x1,x1]
+0x314   00000001   00000001   PASS  BGEU 3>=0xFFFFFFF8, not taken -> 1 means PASS   [bgeu x4,x3]
+0x318   00000005   00000005   PASS  BNE loop counter (5 iterations)
+0x31C   00000009   00000009   PASS  BLT loop sum 3+3+3
+0x320   00000001   00000001   PASS  BEQ long forward jump -> 1 means PASS
+0x324   00000001   00000001   PASS  JAL forward taken -> 1 means PASS
+0x328   0000060C   0000060C   PASS  JAL link register = PC(jal)+4
+0x32C   00000055   00000055   PASS  JAL backward reached target -> 0x55
+0x330   0000062C   0000062C   PASS  JAL backward link = PC(jal)+4
+0x334   00000000   00000000   PASS  x0 still 0 after JAL x0
+0x338   00000001   00000001   PASS  JALR 0(rs1) taken -> 1 means PASS
+0x33C   00000648   00000648   PASS  JALR link register = PC(jalr)+4
+0x340   00000001   00000001   PASS  JALR +4(rs1) -> 1 means PASS
+0x344   00000001   00000001   PASS  JALR -8(rs1) -> 1 means PASS
+0x348   00000001   00000001   PASS  JALR odd target, LSB cleared -> 1 means PASS
+0x34C   000006A8   000006A8   PASS  JALR rd=rs1 link = PC(jalr)+4
+0x350   00000002   00000002   PASS  function called twice -> 2
+0x354   000006C4   000006C4   PASS  return address of call #2
+0x358   12345000   12345000   PASS  LUI 0x12345   [lui x10,0x12345]
+0x35C   80000000   80000000   PASS  LUI 0x80000   [lui x10,0x80000]
+0x360   FFFFF000   FFFFF000   PASS  LUI 0xFFFFF   [lui x10,0xFFFFF]
+0x364   00001000   00001000   PASS  LUI clears low 12 bits (x10 was -1)   [lui x10,0x1]
+0x368   00000000   00000000   PASS  LUI 0 (x10 was -1)   [lui x10,0x0]
+0x36C   DEADBEEF   DEADBEEF   PASS  LUI+ADDI = 0xDEADBEEF
+0x370   12345FFF   12345FFF   PASS  LUI+ADDI with negative low part = 0x12345FFF
+0x374   00000714   00000714   PASS  AUIPC 0 -> its own PC   [auipc x10,0x0]
+0x378   0000171C   0000171C   PASS  AUIPC 1 -> PC+0x1000   [auipc x10,0x1]
+0x37C   FFFFF724   FFFFF724   PASS  AUIPC 0xFFFFF -> PC-0x1000   [auipc x10,0xFFFFF]
+0x380   8000072C   8000072C   PASS  AUIPC 0x80000 -> PC+0x80000000   [auipc x10,0x80000]
+
+All_Instructions : 161 PASS, 0 FAIL (of 161)

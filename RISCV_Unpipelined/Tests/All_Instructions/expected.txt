@@ -1,0 +1,163 @@
+// ALL RV32I instructions (37) in one program - expected DM contents after the program finished
+// Format: <DM byte offset> <expected hex word> // description
+0x100 00000016 // ADD 12+10   [add x10,x1,x2]
+0x104 FFFFFFFB // ADD -8+3   [add x10,x3,x4]
+0x108 00000000 // ADD overflow wraps to 0   [add x10,x5,x5]
+0x10C 0000000B // ADD -1+12   [add x10,x6,x1]
+0x110 00000002 // SUB 12-10   [sub x10,x1,x2]
+0x114 FFFFFFFE // SUB 10-12   [sub x10,x2,x1]
+0x118 80000000 // SUB 0-0x80000000   [sub x10,x0,x5]
+0x11C 0000000B // SUB 3-(-8)   [sub x10,x4,x3]
+0x120 00000060 // SLL 12<<3   [sll x10,x1,x4]
+0x124 80000000 // SLL 3<<31   [sll x10,x4,x8]
+0x128 00000060 // SLL uses rs2[4:0] (35 -> 3)   [sll x10,x1,x7]
+0x12C 00000001 // SLT -8<3 (true)   [slt x10,x3,x4]
+0x130 00000000 // SLT 3<-8 (false)   [slt x10,x4,x3]
+0x134 00000001 // SLT 0x80000000<0 signed (true)   [slt x10,x5,x0]
+0x138 00000000 // SLT equal (false)   [slt x10,x1,x1]
+0x13C 00000000 // SLTU 0xFFFFFFF8<3 (false)   [sltu x10,x3,x4]
+0x140 00000001 // SLTU 3<0xFFFFFFF8 (true)   [sltu x10,x4,x3]
+0x144 00000001 // SLTU 0<12 (true)   [sltu x10,x0,x1]
+0x148 00000000 // SLTU equal (false)   [sltu x10,x6,x6]
+0x14C 00000006 // XOR 12^10   [xor x10,x1,x2]
+0x150 00000007 // XOR -8^-1   [xor x10,x3,x6]
+0x154 00000000 // XOR self = 0   [xor x10,x1,x1]
+0x158 1FFFFFFF // SRL 0xFFFFFFF8>>3 (logical)   [srl x10,x3,x4]
+0x15C 00000001 // SRL 0x80000000>>31   [srl x10,x5,x8]
+0x160 00000001 // SRL uses rs2[4:0] (35 -> 3)   [srl x10,x1,x7]
+0x164 FFFFFFFF // SRA -8>>3 (arith)   [sra x10,x3,x4]
+0x168 FFFFFFFF // SRA 0x80000000>>31 (arith)   [sra x10,x5,x8]
+0x16C 00000001 // SRA 12>>3 (positive)   [sra x10,x1,x4]
+0x170 0000000E // OR 12|10   [or x10,x1,x2]
+0x174 80000003 // OR 0x80000000|3   [or x10,x5,x4]
+0x178 00000008 // AND 12&10   [and x10,x1,x2]
+0x17C FFFFFFF8 // AND -8&-1   [and x10,x3,x6]
+0x180 00000000 // AND 0x80000000&3   [and x10,x5,x4]
+0x184 00000000 // x0 still 0 after add x0,..   [add x10,x0,x0]
+0x188 00000018 // ADD x11,x11,x11 (12+12)
+0x18C 0000001F // back-to-back chain ((12+10)-3)^12   [xor x10,x12,x1]
+0x190 00000070 // ADDI 12+100   [addi x10,x1,100]
+0x194 FFFFFFF8 // ADDI 12-20   [addi x10,x1,-20]
+0x198 000007FF // ADDI max imm +2047   [addi x10,x0,2047]
+0x19C FFFFF800 // ADDI min imm -2048   [addi x10,x0,-2048]
+0x1A0 7FFFFFFF // ADDI 0x80000000-1   [addi x10,x5,-1]
+0x1A4 00000001 // SLTI -8<-1 (true)   [slti x10,x3,-1]
+0x1A8 00000000 // SLTI 12<5 (false)   [slti x10,x1,5]
+0x1AC 00000000 // SLTI -8<-8 (false)   [slti x10,x3,-8]
+0x1B0 00000001 // SLTI 0x80000000<0 (true)   [slti x10,x5,0]
+0x1B4 00000001 // SLTIU 3<5 (true)   [sltiu x10,x4,5]
+0x1B8 00000000 // SLTIU 0xFFFFFFF8<5 (false)   [sltiu x10,x3,5]
+0x1BC 00000001 // SLTIU 3<0xFFFFFFFF (true)   [sltiu x10,x4,-1]
+0x1C0 00000001 // SLTIU 0<1 (seqz, true)   [sltiu x10,x0,1]
+0x1C4 00000073 // XORI 12^127   [xori x10,x1,127]
+0x1C8 FFFFFFF3 // XORI 12^-1 (NOT)   [xori x10,x1,-1]
+0x1CC 0000003C // ORI 12|48   [ori x10,x1,48]
+0x1D0 FFFFFFFF // ORI 0|-1   [ori x10,x0,-1]
+0x1D4 00000004 // ANDI 12&6   [andi x10,x1,6]
+0x1D8 FFFFFFF8 // ANDI -8&-1   [andi x10,x3,-1]
+0x1DC 000007F8 // ANDI -8&0x7FF   [andi x10,x3,0x7FF]
+0x1E0 000000C0 // SLLI 12<<4   [slli x10,x1,4]
+0x1E4 80000000 // SLLI 3<<31   [slli x10,x4,31]
+0x1E8 0000000C // SLLI by 0   [slli x10,x1,0]
+0x1EC 0FFFFFFF // SRLI 0xFFFFFFF8>>4 (logical)   [srli x10,x3,4]
+0x1F0 00000001 // SRLI 0x80000000>>31   [srli x10,x5,31]
+0x1F4 FFFFFFFE // SRAI -8>>2 (arith)   [srai x10,x3,2]
+0x1F8 FFFFFFFF // SRAI 0x80000000>>31 (arith)   [srai x10,x5,31]
+0x1FC 00000003 // SRAI 12>>2 (positive)   [srai x10,x1,2]
+0x200 00000000 // x0 still 0 after addi x0,x0,5   [ori x10,x0,0]
+0x204 80818283 // LW DM[0x000]   [lw x10,0(x0)]
+0x208 12345678 // LW DM[0x004]   [lw x10,4(x0)]
+0x20C FFFFFFFF // LW DM[0x008]   [lw x10,8(x0)]
+0x210 7FFF8001 // LW DM[0x00C]   [lw x10,12(x0)]
+0x214 7FFF8001 // LW base+offset (8+4)   [lw x10,4(x11)]
+0x218 12345678 // LW negative offset (8-4)   [lw x10,-4(x11)]
+0x21C FFFFFF83 // LB byte 0   [lb x10,0(x0)]
+0x220 FFFFFF82 // LB byte 1   [lb x10,1(x0)]
+0x224 FFFFFF81 // LB byte 2   [lb x10,2(x0)]
+0x228 FFFFFF80 // LB byte 3   [lb x10,3(x0)]
+0x22C 00000078 // LB positive byte   [lb x10,4(x0)]
+0x230 FFFFFF80 // LB byte 13   [lb x10,13(x0)]
+0x234 0000007F // LB byte 15 (0x7F)   [lb x10,15(x0)]
+0x238 00000083 // LBU byte 0   [lbu x10,0(x0)]
+0x23C 00000080 // LBU byte 3   [lbu x10,3(x0)]
+0x240 00000080 // LBU byte 13   [lbu x10,13(x0)]
+0x244 00000012 // LBU negative offset (byte 7)   [lbu x10,-1(x11)]
+0x248 FFFF8283 // LH half @0   [lh x10,0(x0)]
+0x24C FFFF8081 // LH half @2   [lh x10,2(x0)]
+0x250 00005678 // LH half @4 (positive)   [lh x10,4(x0)]
+0x254 00001234 // LH half @6   [lh x10,6(x0)]
+0x258 FFFF8001 // LH half @12   [lh x10,12(x0)]
+0x25C 00007FFF // LH half @14 (0x7FFF)   [lh x10,14(x0)]
+0x260 00008283 // LHU half @0   [lhu x10,0(x0)]
+0x264 00008081 // LHU half @2   [lhu x10,2(x0)]
+0x268 00008001 // LHU half @12   [lhu x10,12(x0)]
+0x26C 00001234 // LHU negative offset (half @6)   [lhu x10,-2(x11)]
+0x270 12345679 // load-use: LW then ADDI +1   [addi x10,x12,1]
+0x274 92B5D8FB // two LW back-to-back then ADD   [add x10,x12,x13]
+0x278 12345678 // pointer chase: LW address from previous LW   [lw x10,0(x12)]
+0x27C 00000001 // load-use by branch: LB negative then BGE not taken -> 1
+0x280 00000000 // x0 still 0 after lw x0   [add x10,x0,x0]
+0x284 11223344 // SW 0x11223344
+0x288 FFFFFFFF // SW 0xFFFFFFFF
+0x28C 00000000 // SW x0 (zero)
+0x290 DEAD3344 // SH low half  (bytes 0-1) over DEADBEEF
+0x294 3344BEEF // SH high half (bytes 2-3) over DEADBEEF
+0x298 3344FFF8 // 2x SH fill one word (FFF8 low, 3344 high)
+0x29C DEADBE44 // SB byte 0 over DEADBEEF
+0x2A0 DEAD44EF // SB byte 1 over DEADBEEF
+0x2A4 DE44BEEF // SB byte 2 over DEADBEEF
+0x2A8 44ADBEEF // SB byte 3 over DEADBEEF
+0x2AC 44434241 // 4x SB build 0x44434241
+0x2B0 11223344 // SW base reg, negative offset
+0x2B4 DEADFFFF // SH base reg, offset 0
+0x2B8 44ADBEEF // SB base reg, offset +3
+0x2BC 11223344 // SW (read back below)
+0x2C0 11223345 // LW after SW, +1
+0x2C4 DEAD44EF // SB 0x44 at byte 1 (read back below)
+0x2C8 00000044 // LBU after SB
+0x2CC DEADFFF8 // SH 0xFFF8 (read back below)
+0x2D0 FFFFFFF8 // LH after SH (sign extended)
+0x2D4 00000001 // BEQ equal, taken -> 1 means PASS   [beq x1,x1]
+0x2D8 00000001 // BEQ not equal, not taken -> 1 means PASS   [beq x1,x2]
+0x2DC 00000001 // BEQ x0==x0, taken -> 1 means PASS   [beq x0,x0]
+0x2E0 00000001 // BNE not equal, taken -> 1 means PASS   [bne x1,x2]
+0x2E4 00000001 // BNE equal, not taken -> 1 means PASS   [bne x1,x1]
+0x2E8 00000001 // BLT -8<3, taken -> 1 means PASS   [blt x3,x4]
+0x2EC 00000001 // BLT 3<-8, not taken -> 1 means PASS   [blt x4,x3]
+0x2F0 00000001 // BLT equal, not taken -> 1 means PASS   [blt x1,x1]
+0x2F4 00000001 // BGE 3>=-8, taken -> 1 means PASS   [bge x4,x3]
+0x2F8 00000001 // BGE equal, taken -> 1 means PASS   [bge x1,x1]
+0x2FC 00000001 // BGE -8>=3, not taken -> 1 means PASS   [bge x3,x4]
+0x300 00000001 // BLTU 3<0xFFFFFFF8, taken -> 1 means PASS   [bltu x4,x3]
+0x304 00000001 // BLTU 0xFFFFFFF8<3, not taken -> 1 means PASS   [bltu x3,x4]
+0x308 00000001 // BLTU equal, not taken -> 1 means PASS   [bltu x1,x1]
+0x30C 00000001 // BGEU 0xFFFFFFF8>=3, taken -> 1 means PASS   [bgeu x3,x4]
+0x310 00000001 // BGEU equal, taken -> 1 means PASS   [bgeu x1,x1]
+0x314 00000001 // BGEU 3>=0xFFFFFFF8, not taken -> 1 means PASS   [bgeu x4,x3]
+0x318 00000005 // BNE loop counter (5 iterations)
+0x31C 00000009 // BLT loop sum 3+3+3
+0x320 00000001 // BEQ long forward jump -> 1 means PASS
+0x324 00000001 // JAL forward taken -> 1 means PASS
+0x328 0000060C // JAL link register = PC(jal)+4
+0x32C 00000055 // JAL backward reached target -> 0x55
+0x330 0000062C // JAL backward link = PC(jal)+4
+0x334 00000000 // x0 still 0 after JAL x0
+0x338 00000001 // JALR 0(rs1) taken -> 1 means PASS
+0x33C 00000648 // JALR link register = PC(jalr)+4
+0x340 00000001 // JALR +4(rs1) -> 1 means PASS
+0x344 00000001 // JALR -8(rs1) -> 1 means PASS
+0x348 00000001 // JALR odd target, LSB cleared -> 1 means PASS
+0x34C 000006A8 // JALR rd=rs1 link = PC(jalr)+4
+0x350 00000002 // function called twice -> 2
+0x354 000006C4 // return address of call #2
+0x358 12345000 // LUI 0x12345   [lui x10,0x12345]
+0x35C 80000000 // LUI 0x80000   [lui x10,0x80000]
+0x360 FFFFF000 // LUI 0xFFFFF   [lui x10,0xFFFFF]
+0x364 00001000 // LUI clears low 12 bits (x10 was -1)   [lui x10,0x1]
+0x368 00000000 // LUI 0 (x10 was -1)   [lui x10,0x0]
+0x36C DEADBEEF // LUI+ADDI = 0xDEADBEEF
+0x370 12345FFF // LUI+ADDI with negative low part = 0x12345FFF
+0x374 00000714 // AUIPC 0 -> its own PC   [auipc x10,0x0]
+0x378 0000171C // AUIPC 1 -> PC+0x1000   [auipc x10,0x1]
+0x37C FFFFF724 // AUIPC 0xFFFFF -> PC-0x1000   [auipc x10,0xFFFFF]
+0x380 8000072C // AUIPC 0x80000 -> PC+0x80000000   [auipc x10,0x80000]

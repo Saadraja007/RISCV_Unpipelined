@@ -1,0 +1,13 @@
+// U-type test: lui auipc - expected DM contents after the program finished
+// Format: <DM byte offset> <expected hex word> // description
+0x100 12345000 // LUI 0x12345   [lui x10,0x12345]
+0x104 80000000 // LUI 0x80000   [lui x10,0x80000]
+0x108 FFFFF000 // LUI 0xFFFFF   [lui x10,0xFFFFF]
+0x10C 00001000 // LUI clears low 12 bits (x10 was -1)   [lui x10,0x1]
+0x110 00000000 // LUI 0 (x10 was -1)   [lui x10,0x0]
+0x114 DEADBEEF // LUI+ADDI = 0xDEADBEEF
+0x118 12345FFF // LUI+ADDI with negative low part = 0x12345FFF
+0x11C 00000048 // AUIPC 0 -> its own PC   [auipc x10,0x0]
+0x120 00001050 // AUIPC 1 -> PC+0x1000   [auipc x10,0x1]
+0x124 FFFFF058 // AUIPC 0xFFFFF -> PC-0x1000   [auipc x10,0xFFFFF]
+0x128 80000060 // AUIPC 0x80000 -> PC+0x80000000   [auipc x10,0x80000]

@@ -1,0 +1,100 @@
+// R-type test: add sub sll slt sltu xor srl sra or and
+// Program Memory (PM) @ 0x40000000.  Format: <hex word> // <byte addr>: <assembly>
+// ---- R-TYPE (opcode 0110011)  --  setup registers ----
+00C00093 // 000: addi x1,x0,12
+00A00113 // 004: addi x2,x0,10
+FF800193 // 008: addi x3,x0,-8
+00300213 // 00C: addi x4,x0,3
+800002B7 // 010: lui x5,0x80000                              ; x5 = 0x80000000
+FFF00313 // 014: addi x6,x0,-1                               ; x6 = 0xFFFFFFFF
+02300393 // 018: addi x7,x0,35                               ; shift amount 35 (only low 5 bits = 3 used)
+01F00413 // 01C: addi x8,x0,31
+// ---- ADD ----
+00208533 // 020: add x10,x1,x2
+10A02023 // 024: sw x10,256(x0)                              ; -> result @0x100
+00418533 // 028: add x10,x3,x4
+10A02223 // 02C: sw x10,260(x0)                              ; -> result @0x104
+00528533 // 030: add x10,x5,x5
+10A02423 // 034: sw x10,264(x0)                              ; -> result @0x108
+00130533 // 038: add x10,x6,x1
+10A02623 // 03C: sw x10,268(x0)                              ; -> result @0x10C
+// ---- SUB ----
+40208533 // 040: sub x10,x1,x2
+10A02823 // 044: sw x10,272(x0)                              ; -> result @0x110
+40110533 // 048: sub x10,x2,x1
+10A02A23 // 04C: sw x10,276(x0)                              ; -> result @0x114
+40500533 // 050: sub x10,x0,x5
+10A02C23 // 054: sw x10,280(x0)                              ; -> result @0x118
+40320533 // 058: sub x10,x4,x3
+10A02E23 // 05C: sw x10,284(x0)                              ; -> result @0x11C
+// ---- SLL ----
+00409533 // 060: sll x10,x1,x4
+12A02023 // 064: sw x10,288(x0)                              ; -> result @0x120
+00821533 // 068: sll x10,x4,x8
+12A02223 // 06C: sw x10,292(x0)                              ; -> result @0x124
+00709533 // 070: sll x10,x1,x7
+12A02423 // 074: sw x10,296(x0)                              ; -> result @0x128
+// ---- SLT ----
+0041A533 // 078: slt x10,x3,x4
+12A02623 // 07C: sw x10,300(x0)                              ; -> result @0x12C
+00322533 // 080: slt x10,x4,x3
+12A02823 // 084: sw x10,304(x0)                              ; -> result @0x130
+0002A533 // 088: slt x10,x5,x0
+12A02A23 // 08C: sw x10,308(x0)                              ; -> result @0x134
+0010A533 // 090: slt x10,x1,x1
+12A02C23 // 094: sw x10,312(x0)                              ; -> result @0x138
+// ---- SLTU ----
+0041B533 // 098: sltu x10,x3,x4
+12A02E23 // 09C: sw x10,316(x0)                              ; -> result @0x13C
+00323533 // 0A0: sltu x10,x4,x3
+14A02023 // 0A4: sw x10,320(x0)                              ; -> result @0x140
+00103533 // 0A8: sltu x10,x0,x1
+14A02223 // 0AC: sw x10,324(x0)                              ; -> result @0x144
+00633533 // 0B0: sltu x10,x6,x6
+14A02423 // 0B4: sw x10,328(x0)                              ; -> result @0x148
+// ---- XOR ----
+0020C533 // 0B8: xor x10,x1,x2
+14A02623 // 0BC: sw x10,332(x0)                              ; -> result @0x14C
+0061C533 // 0C0: xor x10,x3,x6
+14A02823 // 0C4: sw x10,336(x0)                              ; -> result @0x150
+0010C533 // 0C8: xor x10,x1,x1
+14A02A23 // 0CC: sw x10,340(x0)                              ; -> result @0x154
+// ---- SRL ----
+0041D533 // 0D0: srl x10,x3,x4
+14A02C23 // 0D4: sw x10,344(x0)                              ; -> result @0x158
+0082D533 // 0D8: srl x10,x5,x8
+14A02E23 // 0DC: sw x10,348(x0)                              ; -> result @0x15C
+0070D533 // 0E0: srl x10,x1,x7
+16A02023 // 0E4: sw x10,352(x0)                              ; -> result @0x160
+// ---- SRA ----
+4041D533 // 0E8: sra x10,x3,x4
+16A02223 // 0EC: sw x10,356(x0)                              ; -> result @0x164
+4082D533 // 0F0: sra x10,x5,x8
+16A02423 // 0F4: sw x10,360(x0)                              ; -> result @0x168
+4040D533 // 0F8: sra x10,x1,x4
+16A02623 // 0FC: sw x10,364(x0)                              ; -> result @0x16C
+// ---- OR ----
+0020E533 // 100: or x10,x1,x2
+16A02823 // 104: sw x10,368(x0)                              ; -> result @0x170
+0042E533 // 108: or x10,x5,x4
+16A02A23 // 10C: sw x10,372(x0)                              ; -> result @0x174
+// ---- AND ----
+0020F533 // 110: and x10,x1,x2
+16A02C23 // 114: sw x10,376(x0)                              ; -> result @0x178
+0061F533 // 118: and x10,x3,x6
+16A02E23 // 11C: sw x10,380(x0)                              ; -> result @0x17C
+0042F533 // 120: and x10,x5,x4
+18A02023 // 124: sw x10,384(x0)                              ; -> result @0x180
+// ---- x0 is read-only / dependent chains ----
+00208033 // 128: add x0,x1,x2                                ; write to x0 must be ignored
+00000533 // 12C: add x10,x0,x0
+18A02223 // 130: sw x10,388(x0)                              ; -> result @0x184
+000085B3 // 134: add x11,x1,x0
+00B585B3 // 138: add x11,x11,x11                             ; rd = rs1 = rs2
+18B02423 // 13C: sw x11,392(x0)                              ; -> result @0x188
+00208633 // 140: add x12,x1,x2
+40460633 // 144: sub x12,x12,x4
+00164533 // 148: xor x10,x12,x1
+18A02623 // 14C: sw x10,396(x0)                              ; -> result @0x18C
+// ---- END OF PROGRAM ----
+0000006F // 150: halt: jal x0,halt                           ; endless loop = program finished

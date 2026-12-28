@@ -1,0 +1,15 @@
+// J-type test: jal (+ jalr) - expected DM contents after the program finished
+// Format: <DM byte offset> <expected hex word> // description
+0x100 00000001 // JAL forward taken -> 1 means PASS
+0x104 00000008 // JAL link register = PC(jal)+4
+0x108 00000055 // JAL backward reached target -> 0x55
+0x10C 00000028 // JAL backward link = PC(jal)+4
+0x110 00000000 // x0 still 0 after JAL x0
+0x114 00000001 // JALR 0(rs1) taken -> 1 means PASS
+0x118 00000044 // JALR link register = PC(jalr)+4
+0x11C 00000001 // JALR +4(rs1) -> 1 means PASS
+0x120 00000001 // JALR -8(rs1) -> 1 means PASS
+0x124 00000001 // JALR odd target, LSB cleared -> 1 means PASS
+0x128 000000A4 // JALR rd=rs1 link = PC(jalr)+4
+0x12C 00000002 // function called twice -> 2
+0x130 000000C0 // return address of call #2

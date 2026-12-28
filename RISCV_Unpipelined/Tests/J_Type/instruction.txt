@@ -1,0 +1,63 @@
+// J-type test: jal (+ jalr)
+// Program Memory (PM) @ 0x40000000.  Format: <hex word> // <byte addr>: <assembly>
+// ---- J-TYPE JAL (opcode 1101111) + JALR (opcode 1100111, I-format) ----
+// ---- JAL forward + link register ----
+00100393 // 000: addi x7,x0,1
+0080036F // 004: jal x6,j_f1
+00000393 // 008: addi x7,x0,0                                ; must be SKIPPED
+10702023 // 00C: j_f1: sw x7,256(x0)                         ; -> result @0x100
+10602223 // 010: sw x6,260(x0)                               ; -> result @0x104
+// ---- JAL backward ----
+00C0006F // 014: jal x0,j_bstart                             ; JAL with rd=x0 (plain jump)
+05500413 // 018: j_btarget: addi x8,x0,0x55
+00C0006F // 01C: jal x0,j_bdone
+00000413 // 020: j_bstart: addi x8,x0,0
+FF5FF2EF // 024: jal x5,j_btarget                            ; backward jump
+10802423 // 028: j_bdone: sw x8,264(x0)                      ; -> result @0x108
+10502623 // 02C: sw x5,268(x0)                               ; -> result @0x10C
+10002823 // 030: sw x0,272(x0)                               ; -> result @0x110
+// ---- JALR offset 0 ----
+00100393 // 034: addi x7,x0,1
+00000437 // 038: lui x8,%hi(j_r1)
+04840413 // 03C: addi x8,x8,%lo(j_r1)
+00040367 // 040: jalr x6,0(x8)
+00000393 // 044: addi x7,x0,0                                ; must be SKIPPED
+10702A23 // 048: j_r1: sw x7,276(x0)                         ; -> result @0x114
+10602C23 // 04C: sw x6,280(x0)                               ; -> result @0x118
+// ---- JALR positive offset ----
+00100393 // 050: addi x7,x0,1
+00000437 // 054: lui x8,%hi(j_r2-4)
+06040413 // 058: addi x8,x8,%lo(j_r2-4)
+00440367 // 05C: jalr x6,4(x8)
+00000393 // 060: addi x7,x0,0                                ; must be SKIPPED
+10702E23 // 064: j_r2: sw x7,284(x0)                         ; -> result @0x11C
+// ---- JALR negative offset ----
+00100393 // 068: addi x7,x0,1
+00000437 // 06C: lui x8,%hi(j_r3+8)
+08440413 // 070: addi x8,x8,%lo(j_r3+8)
+FF840367 // 074: jalr x6,-8(x8)
+00000393 // 078: addi x7,x0,0                                ; must be SKIPPED
+12702023 // 07C: j_r3: sw x7,288(x0)                         ; -> result @0x120
+// ---- JALR clears bit 0 of target ----
+00100393 // 080: addi x7,x0,1
+00000437 // 084: lui x8,%hi(j_r4+1)
+09540413 // 088: addi x8,x8,%lo(j_r4+1)
+00040367 // 08C: jalr x6,0(x8)                               ; target is odd -> bit 0 must be cleared
+00000393 // 090: addi x7,x0,0                                ; must be SKIPPED
+12702223 // 094: j_r4: sw x7,292(x0)                         ; -> result @0x124
+// ---- JALR with rd = rs1 ----
+00000437 // 098: lui x8,%hi(j_r5)
+0A440413 // 09C: addi x8,x8,%lo(j_r5)
+00040467 // 0A0: jalr x8,0(x8)                               ; jump uses OLD x8, then x8 = link
+12802423 // 0A4: j_r5: sw x8,296(x0)                         ; -> result @0x128
+// ---- Function call / return (jal ra,func ... jalr x0,0(ra)) ----
+00C0006F // 0A8: jal x0,j_calls                              ; jump over the function body
+001A0A13 // 0AC: j_func: addi x20,x20,1                      ; function body: x20++
+00008067 // 0B0: jalr x0,0(x1)                               ; return
+00000A13 // 0B4: j_calls: addi x20,x0,0
+FF5FF0EF // 0B8: jal x1,j_func                               ; call #1
+FF1FF0EF // 0BC: jal x1,j_func                               ; call #2
+13402623 // 0C0: sw x20,300(x0)                              ; -> result @0x12C
+12102823 // 0C4: sw x1,304(x0)                               ; -> result @0x130
+// ---- END OF PROGRAM ----
+0000006F // 0C8: halt: jal x0,halt                           ; endless loop = program finished

@@ -1,0 +1,22 @@
+// S-type test: sb sh sw - expected DM contents after the program finished
+// Format: <DM byte offset> <expected hex word> // description
+0x100 11223344 // SW 0x11223344
+0x104 FFFFFFFF // SW 0xFFFFFFFF
+0x108 00000000 // SW x0 (zero)
+0x10C DEAD3344 // SH low half  (bytes 0-1) over DEADBEEF
+0x110 3344BEEF // SH high half (bytes 2-3) over DEADBEEF
+0x114 3344FFF8 // 2x SH fill one word (FFF8 low, 3344 high)
+0x118 DEADBE44 // SB byte 0 over DEADBEEF
+0x11C DEAD44EF // SB byte 1 over DEADBEEF
+0x120 DE44BEEF // SB byte 2 over DEADBEEF
+0x124 44ADBEEF // SB byte 3 over DEADBEEF
+0x128 44434241 // 4x SB build 0x44434241
+0x12C 11223344 // SW base reg, negative offset
+0x130 DEADFFFF // SH base reg, offset 0
+0x134 44ADBEEF // SB base reg, offset +3
+0x138 11223344 // SW (read back below)
+0x13C 11223345 // LW after SW, +1
+0x140 DEAD44EF // SB 0x44 at byte 1 (read back below)
+0x144 00000044 // LBU after SB
+0x148 DEADFFF8 // SH 0xFFF8 (read back below)
+0x14C FFFFFFF8 // LH after SH (sign extended)

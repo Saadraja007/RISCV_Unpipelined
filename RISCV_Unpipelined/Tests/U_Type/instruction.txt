@@ -1,0 +1,34 @@
+// U-type test: lui auipc
+// Program Memory (PM) @ 0x40000000.  Format: <hex word> // <byte addr>: <assembly>
+// ---- U-TYPE LUI (opcode 0110111) / AUIPC (opcode 0010111) ----
+// ---- LUI ----
+12345537 // 000: lui x10,0x12345
+10A02023 // 004: sw x10,256(x0)                              ; -> result @0x100
+80000537 // 008: lui x10,0x80000
+10A02223 // 00C: sw x10,260(x0)                              ; -> result @0x104
+FFFFF537 // 010: lui x10,0xFFFFF
+10A02423 // 014: sw x10,264(x0)                              ; -> result @0x108
+FFF00513 // 018: addi x10,x0,-1
+00001537 // 01C: lui x10,0x1
+10A02623 // 020: sw x10,268(x0)                              ; -> result @0x10C
+FFF00513 // 024: addi x10,x0,-1
+00000537 // 028: lui x10,0x0
+10A02823 // 02C: sw x10,272(x0)                              ; -> result @0x110
+// ---- LUI + ADDI (load 32-bit constant) ----
+DEADC537 // 030: lui x10,0xDEADC
+EEF50513 // 034: addi x10,x10,-273
+10A02A23 // 038: sw x10,276(x0)                              ; -> result @0x114
+12346537 // 03C: lui x10,0x12346
+FFF50513 // 040: addi x10,x10,-1
+10A02C23 // 044: sw x10,280(x0)                              ; -> result @0x118
+// ---- AUIPC (result = PC of the auipc + imm<<12) ----
+00000517 // 048: auipc x10,0x0
+10A02E23 // 04C: sw x10,284(x0)                              ; -> result @0x11C
+00001517 // 050: auipc x10,0x1
+12A02023 // 054: sw x10,288(x0)                              ; -> result @0x120
+FFFFF517 // 058: auipc x10,0xFFFFF
+12A02223 // 05C: sw x10,292(x0)                              ; -> result @0x124
+80000517 // 060: auipc x10,0x80000
+12A02423 // 064: sw x10,296(x0)                              ; -> result @0x128
+// ---- END OF PROGRAM ----
+0000006F // 068: halt: jal x0,halt                           ; endless loop = program finished

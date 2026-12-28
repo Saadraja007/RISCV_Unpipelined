@@ -1,0 +1,22 @@
+// B-type test: beq bne blt bge bltu bgeu - expected DM contents after the program finished
+// Format: <DM byte offset> <expected hex word> // description
+0x100 00000001 // BEQ equal, taken -> 1 means PASS   [beq x1,x1]
+0x104 00000001 // BEQ not equal, not taken -> 1 means PASS   [beq x1,x2]
+0x108 00000001 // BEQ x0==x0, taken -> 1 means PASS   [beq x0,x0]
+0x10C 00000001 // BNE not equal, taken -> 1 means PASS   [bne x1,x2]
+0x110 00000001 // BNE equal, not taken -> 1 means PASS   [bne x1,x1]
+0x114 00000001 // BLT -8<3, taken -> 1 means PASS   [blt x3,x4]
+0x118 00000001 // BLT 3<-8, not taken -> 1 means PASS   [blt x4,x3]
+0x11C 00000001 // BLT equal, not taken -> 1 means PASS   [blt x1,x1]
+0x120 00000001 // BGE 3>=-8, taken -> 1 means PASS   [bge x4,x3]
+0x124 00000001 // BGE equal, taken -> 1 means PASS   [bge x1,x1]
+0x128 00000001 // BGE -8>=3, not taken -> 1 means PASS   [bge x3,x4]
+0x12C 00000001 // BLTU 3<0xFFFFFFF8, taken -> 1 means PASS   [bltu x4,x3]
+0x130 00000001 // BLTU 0xFFFFFFF8<3, not taken -> 1 means PASS   [bltu x3,x4]
+0x134 00000001 // BLTU equal, not taken -> 1 means PASS   [bltu x1,x1]
+0x138 00000001 // BGEU 0xFFFFFFF8>=3, taken -> 1 means PASS   [bgeu x3,x4]
+0x13C 00000001 // BGEU equal, taken -> 1 means PASS   [bgeu x1,x1]
+0x140 00000001 // BGEU 3>=0xFFFFFFF8, not taken -> 1 means PASS   [bgeu x4,x3]
+0x144 00000005 // BNE loop counter (5 iterations)
+0x148 00000009 // BLT loop sum 3+3+3
+0x14C 00000001 // BEQ long forward jump -> 1 means PASS

@@ -1,0 +1,79 @@
+// I-type ALU test: addi slti sltiu xori ori andi slli srli srai
+// Program Memory (PM) @ 0x40000000.  Format: <hex word> // <byte addr>: <assembly>
+// ---- I-TYPE ALU (opcode 0010011)  --  setup registers ----
+00C00093 // 000: addi x1,x0,12
+FF800193 // 004: addi x3,x0,-8
+00300213 // 008: addi x4,x0,3
+800002B7 // 00C: lui x5,0x80000                              ; x5 = 0x80000000
+// ---- ADDI ----
+06408513 // 010: addi x10,x1,100
+10A02023 // 014: sw x10,256(x0)                              ; -> result @0x100
+FEC08513 // 018: addi x10,x1,-20
+10A02223 // 01C: sw x10,260(x0)                              ; -> result @0x104
+7FF00513 // 020: addi x10,x0,2047
+10A02423 // 024: sw x10,264(x0)                              ; -> result @0x108
+80000513 // 028: addi x10,x0,-2048
+10A02623 // 02C: sw x10,268(x0)                              ; -> result @0x10C
+FFF28513 // 030: addi x10,x5,-1
+10A02823 // 034: sw x10,272(x0)                              ; -> result @0x110
+// ---- SLTI ----
+FFF1A513 // 038: slti x10,x3,-1
+10A02A23 // 03C: sw x10,276(x0)                              ; -> result @0x114
+0050A513 // 040: slti x10,x1,5
+10A02C23 // 044: sw x10,280(x0)                              ; -> result @0x118
+FF81A513 // 048: slti x10,x3,-8
+10A02E23 // 04C: sw x10,284(x0)                              ; -> result @0x11C
+0002A513 // 050: slti x10,x5,0
+12A02023 // 054: sw x10,288(x0)                              ; -> result @0x120
+// ---- SLTIU ----
+00523513 // 058: sltiu x10,x4,5
+12A02223 // 05C: sw x10,292(x0)                              ; -> result @0x124
+0051B513 // 060: sltiu x10,x3,5
+12A02423 // 064: sw x10,296(x0)                              ; -> result @0x128
+FFF23513 // 068: sltiu x10,x4,-1
+12A02623 // 06C: sw x10,300(x0)                              ; -> result @0x12C
+00103513 // 070: sltiu x10,x0,1
+12A02823 // 074: sw x10,304(x0)                              ; -> result @0x130
+// ---- XORI ----
+07F0C513 // 078: xori x10,x1,127
+12A02A23 // 07C: sw x10,308(x0)                              ; -> result @0x134
+FFF0C513 // 080: xori x10,x1,-1
+12A02C23 // 084: sw x10,312(x0)                              ; -> result @0x138
+// ---- ORI ----
+0300E513 // 088: ori x10,x1,48
+12A02E23 // 08C: sw x10,316(x0)                              ; -> result @0x13C
+FFF06513 // 090: ori x10,x0,-1
+14A02023 // 094: sw x10,320(x0)                              ; -> result @0x140
+// ---- ANDI ----
+0060F513 // 098: andi x10,x1,6
+14A02223 // 09C: sw x10,324(x0)                              ; -> result @0x144
+FFF1F513 // 0A0: andi x10,x3,-1
+14A02423 // 0A4: sw x10,328(x0)                              ; -> result @0x148
+7FF1F513 // 0A8: andi x10,x3,0x7FF
+14A02623 // 0AC: sw x10,332(x0)                              ; -> result @0x14C
+// ---- SLLI ----
+00409513 // 0B0: slli x10,x1,4
+14A02823 // 0B4: sw x10,336(x0)                              ; -> result @0x150
+01F21513 // 0B8: slli x10,x4,31
+14A02A23 // 0BC: sw x10,340(x0)                              ; -> result @0x154
+00009513 // 0C0: slli x10,x1,0
+14A02C23 // 0C4: sw x10,344(x0)                              ; -> result @0x158
+// ---- SRLI ----
+0041D513 // 0C8: srli x10,x3,4
+14A02E23 // 0CC: sw x10,348(x0)                              ; -> result @0x15C
+01F2D513 // 0D0: srli x10,x5,31
+16A02023 // 0D4: sw x10,352(x0)                              ; -> result @0x160
+// ---- SRAI ----
+4021D513 // 0D8: srai x10,x3,2
+16A02223 // 0DC: sw x10,356(x0)                              ; -> result @0x164
+41F2D513 // 0E0: srai x10,x5,31
+16A02423 // 0E4: sw x10,360(x0)                              ; -> result @0x168
+4020D513 // 0E8: srai x10,x1,2
+16A02623 // 0EC: sw x10,364(x0)                              ; -> result @0x16C
+// ---- NOP / write to x0 ----
+00000013 // 0F0: nop                                         ; addi x0,x0,0
+00500013 // 0F4: addi x0,x0,5                                ; write to x0 must be ignored
+00006513 // 0F8: ori x10,x0,0
+16A02823 // 0FC: sw x10,368(x0)                              ; -> result @0x170
+// ---- END OF PROGRAM ----
+0000006F // 100: halt: jal x0,halt                           ; endless loop = program finished

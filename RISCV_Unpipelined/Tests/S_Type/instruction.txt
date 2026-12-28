@@ -1,0 +1,48 @@
+// S-type test: sb sh sw
+// Program Memory (PM) @ 0x40000000.  Format: <hex word> // <byte addr>: <assembly>
+// ---- S-TYPE STORES (opcode 0100011)  --  result slots start as 0xDEADBEEF ----
+11223637 // 000: lui x12,0x11223
+34460613 // 004: addi x12,x12,836
+FFF00693 // 008: addi x13,x0,-1
+FF800193 // 00C: addi x3,x0,-8
+// ---- SW ----
+10C02023 // 010: sw x12,256(x0)
+10D02223 // 014: sw x13,260(x0)
+10002423 // 018: sw x0,264(x0)
+// ---- SH ----
+10C01623 // 01C: sh x12,268(x0)
+10C01923 // 020: sh x12,274(x0)
+10301A23 // 024: sh x3,276(x0)
+10C01B23 // 028: sh x12,278(x0)
+// ---- SB ----
+10C00C23 // 02C: sb x12,280(x0)
+10C00EA3 // 030: sb x12,285(x0)
+12C00123 // 034: sb x12,290(x0)
+12C003A3 // 038: sb x12,295(x0)
+04100713 // 03C: addi x14,x0,0x41
+12E00423 // 040: sb x14,296(x0)
+04200713 // 044: addi x14,x0,0x42
+12E004A3 // 048: sb x14,297(x0)
+04300713 // 04C: addi x14,x0,0x43
+12E00523 // 050: sb x14,298(x0)
+04400713 // 054: addi x14,x0,0x44
+12E005A3 // 058: sb x14,299(x0)
+// ---- Stores through a base register ----
+13000A13 // 05C: addi x20,x0,304
+FECA2E23 // 060: sw x12,-4(x20)
+00DA1023 // 064: sh x13,0(x20)
+13400A93 // 068: addi x21,x0,308
+00CA81A3 // 06C: sb x12,3(x21)
+// ---- Store then load back ----
+12C02C23 // 070: sw x12,312(x0)
+13802503 // 074: lw x10,312(x0)
+00150513 // 078: addi x10,x10,1
+12A02E23 // 07C: sw x10,316(x0)                              ; -> result @0x13C
+14C000A3 // 080: sb x12,321(x0)
+14104503 // 084: lbu x10,321(x0)
+14A02223 // 088: sw x10,324(x0)                              ; -> result @0x144
+14301423 // 08C: sh x3,328(x0)
+14801503 // 090: lh x10,328(x0)
+14A02623 // 094: sw x10,332(x0)                              ; -> result @0x14C
+// ---- END OF PROGRAM ----
+0000006F // 098: halt: jal x0,halt                           ; endless loop = program finished

@@ -1,0 +1,84 @@
+// I-type load test: lb lh lw lbu lhu
+// Program Memory (PM) @ 0x40000000.  Format: <hex word> // <byte addr>: <assembly>
+// ---- I-TYPE LOADS (opcode 0000011)  --  DM[0x000..0x013] holds test data, see DataMemory.txt ----
+00800593 // 000: addi x11,x0,8                               ; x11 = base address 8
+// ---- LW ----
+00002503 // 004: lw x10,0(x0)
+10A02023 // 008: sw x10,256(x0)                              ; -> result @0x100
+00402503 // 00C: lw x10,4(x0)
+10A02223 // 010: sw x10,260(x0)                              ; -> result @0x104
+00802503 // 014: lw x10,8(x0)
+10A02423 // 018: sw x10,264(x0)                              ; -> result @0x108
+00C02503 // 01C: lw x10,12(x0)
+10A02623 // 020: sw x10,268(x0)                              ; -> result @0x10C
+0045A503 // 024: lw x10,4(x11)
+10A02823 // 028: sw x10,272(x0)                              ; -> result @0x110
+FFC5A503 // 02C: lw x10,-4(x11)
+10A02A23 // 030: sw x10,276(x0)                              ; -> result @0x114
+// ---- LB (sign extended) ----
+00000503 // 034: lb x10,0(x0)
+10A02C23 // 038: sw x10,280(x0)                              ; -> result @0x118
+00100503 // 03C: lb x10,1(x0)
+10A02E23 // 040: sw x10,284(x0)                              ; -> result @0x11C
+00200503 // 044: lb x10,2(x0)
+12A02023 // 048: sw x10,288(x0)                              ; -> result @0x120
+00300503 // 04C: lb x10,3(x0)
+12A02223 // 050: sw x10,292(x0)                              ; -> result @0x124
+00400503 // 054: lb x10,4(x0)
+12A02423 // 058: sw x10,296(x0)                              ; -> result @0x128
+00D00503 // 05C: lb x10,13(x0)
+12A02623 // 060: sw x10,300(x0)                              ; -> result @0x12C
+00F00503 // 064: lb x10,15(x0)
+12A02823 // 068: sw x10,304(x0)                              ; -> result @0x130
+// ---- LBU (zero extended) ----
+00004503 // 06C: lbu x10,0(x0)
+12A02A23 // 070: sw x10,308(x0)                              ; -> result @0x134
+00304503 // 074: lbu x10,3(x0)
+12A02C23 // 078: sw x10,312(x0)                              ; -> result @0x138
+00D04503 // 07C: lbu x10,13(x0)
+12A02E23 // 080: sw x10,316(x0)                              ; -> result @0x13C
+FFF5C503 // 084: lbu x10,-1(x11)
+14A02023 // 088: sw x10,320(x0)                              ; -> result @0x140
+// ---- LH (sign extended) ----
+00001503 // 08C: lh x10,0(x0)
+14A02223 // 090: sw x10,324(x0)                              ; -> result @0x144
+00201503 // 094: lh x10,2(x0)
+14A02423 // 098: sw x10,328(x0)                              ; -> result @0x148
+00401503 // 09C: lh x10,4(x0)
+14A02623 // 0A0: sw x10,332(x0)                              ; -> result @0x14C
+00601503 // 0A4: lh x10,6(x0)
+14A02823 // 0A8: sw x10,336(x0)                              ; -> result @0x150
+00C01503 // 0AC: lh x10,12(x0)
+14A02A23 // 0B0: sw x10,340(x0)                              ; -> result @0x154
+00E01503 // 0B4: lh x10,14(x0)
+14A02C23 // 0B8: sw x10,344(x0)                              ; -> result @0x158
+// ---- LHU (zero extended) ----
+00005503 // 0BC: lhu x10,0(x0)
+14A02E23 // 0C0: sw x10,348(x0)                              ; -> result @0x15C
+00205503 // 0C4: lhu x10,2(x0)
+16A02023 // 0C8: sw x10,352(x0)                              ; -> result @0x160
+00C05503 // 0CC: lhu x10,12(x0)
+16A02223 // 0D0: sw x10,356(x0)                              ; -> result @0x164
+FFE5D503 // 0D4: lhu x10,-2(x11)
+16A02423 // 0D8: sw x10,360(x0)                              ; -> result @0x168
+// ---- Load hazards (load result used by the very next instruction) ----
+00402603 // 0DC: lw x12,4(x0)
+00160513 // 0E0: addi x10,x12,1
+16A02623 // 0E4: sw x10,364(x0)                              ; -> result @0x16C
+00002603 // 0E8: lw x12,0(x0)
+00402683 // 0EC: lw x13,4(x0)
+00D60533 // 0F0: add x10,x12,x13
+16A02823 // 0F4: sw x10,368(x0)                              ; -> result @0x170
+01002603 // 0F8: lw x12,16(x0)                               ; x12 = pointer (4)
+00062503 // 0FC: lw x10,0(x12)
+16A02A23 // 100: sw x10,372(x0)                              ; -> result @0x174
+00000513 // 104: addi x10,x0,0
+00000603 // 108: lb x12,0(x0)                                ; x12 = 0xFFFFFF83 (negative)
+00065463 // 10C: bge x12,x0,ld_neg1                          ; must NOT be taken
+00100513 // 110: addi x10,x0,1
+16A02C23 // 114: ld_neg1: sw x10,376(x0)                     ; -> result @0x178
+00402003 // 118: lw x0,4(x0)                                 ; load into x0 must be ignored
+00000533 // 11C: add x10,x0,x0
+16A02E23 // 120: sw x10,380(x0)                              ; -> result @0x17C
+// ---- END OF PROGRAM ----
+0000006F // 124: halt: jal x0,halt                           ; endless loop = program finished
